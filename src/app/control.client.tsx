@@ -215,7 +215,10 @@ export default function ControlPanel({ webhook }: { webhook?: string }) {
                             <div className="flex flex-row items-center gap-2 flex-wrap">
                                 <Button
                                     variant="outline"
-                                    onClick={() => navigator.clipboard.writeText(webhookId)}
+                                    onClick={() => {
+                                        navigator.clipboard.writeText(webhookId)
+                                        toast.success("Webhook ID copied to clipboard");
+                                    }}
                                 >
                                     <CopyIcon />
                                     Copy webhook
