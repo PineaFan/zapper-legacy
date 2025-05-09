@@ -28,10 +28,11 @@ import {
     SlidersHorizontal,
     Grid3X3,
     ClockIcon,
+    MonitorIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { type ChartConfig, ChartContainer } from "@/components/ui/chart";
-import { Bar, BarChart, Tooltip, YAxis } from "recharts";
+import { Bar, BarChart, YAxis } from "recharts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
@@ -154,11 +155,7 @@ export default function ControlPanel({ webhook }: { webhook?: string }) {
     }, [webhookVisible, webhookId]);
 
     const shock = async (power: number, duration: number) => {
-        console.log(`Sending shock: ${power}% for ${duration}ms`);
-        await fetch(
-            `https://webhook.xtoys.app/${webhookId}?action=shock&intensity=${power}&frequency=${frequency}&duration=${duration / 1000
-            }`
-        );
+        await fetch(`https://webhook.xtoys.app/${webhookId}?action=shock&intensity=${power}&frequency=${frequency}&duration=${duration / 1000}`);
 
         // Clear any existing shock timeout
         if (shockTimeoutRef.current) {
@@ -191,7 +188,7 @@ export default function ControlPanel({ webhook }: { webhook?: string }) {
     } satisfies ChartConfig;
 
     return (
-        <div className="h-screen w-screen p-4 grid grid-cols-[min(550px,33.33%)_1fr] gap-4">
+        <div className="h-screen w-screen p-4 grid grid-cols-1 lg:grid-cols-[min(550px,33.33%)_1fr] gap-4">
             <div className="flex flex-col max-w-full items-center gap-4">
                 <Card
                     className={cn(
@@ -258,18 +255,20 @@ export default function ControlPanel({ webhook }: { webhook?: string }) {
                     <CardContent>
                         <div className="flex flex-col items-center gap-2">
                             <div className="flex flex-row items-center gap-2 flex-wrap">
-                                <Button variant="outline" onClick={() => setFrequency(10)}>
+                                <Button variant="outline" onClick={() => setFrequency(10)} aria-label="Minimum Frequency">
                                     <ChevronFirstIcon />
                                 </Button>
                                 <Button
                                     variant="outline"
                                     onClick={() => setFrequency(frequency - 10)}
+                                    aria-label="Decrease Frequency by 10"
                                 >
                                     <ChevronsLeftIcon />
                                 </Button>
                                 <Button
                                     variant="outline"
                                     onClick={() => setFrequency(frequency - 1)}
+                                    aria-label="Decrease Frequency by 1"
                                 >
                                     <ChevronLeftIcon />
                                 </Button>
@@ -280,20 +279,23 @@ export default function ControlPanel({ webhook }: { webhook?: string }) {
                                         setFrequency(Number.parseInt(e.target.value))
                                     }
                                     className="w-20"
+                                    aria-label="Frequency"
                                 />
                                 <Button
                                     variant="outline"
                                     onClick={() => setFrequency(frequency + 1)}
+                                    aria-label="Increase Frequency by 1"
                                 >
                                     <ChevronRightIcon />
                                 </Button>
                                 <Button
                                     variant="outline"
                                     onClick={() => setFrequency(frequency + 10)}
+                                    aria-label="Increase Frequency by 10"
                                 >
                                     <ChevronsRightIcon />
                                 </Button>
-                                <Button variant="outline" onClick={() => setFrequency(100)}>
+                                <Button variant="outline" onClick={() => setFrequency(100)} aria-label="Maximum Frequency">
                                     <ChevronLastIcon />
                                 </Button>
                             </div>
@@ -303,6 +305,8 @@ export default function ControlPanel({ webhook }: { webhook?: string }) {
                                 className="w-full"
                                 min={10}
                                 max={100}
+                                step={1}
+                                aria-label="Frequency Slider"
                             />
                         </div>
                     </CardContent>
@@ -310,7 +314,7 @@ export default function ControlPanel({ webhook }: { webhook?: string }) {
                 <Card className="w-full">
                     <CardHeader>
                         <CardTitle>
-                            <ZapIcon className="inline mr-2" size={20} />
+                            <MonitorIcon className="inline mr-2" size={20} />
                             Current Power
                         </CardTitle>
                         <CardDescription>Real-time power level</CardDescription>
@@ -353,11 +357,6 @@ export default function ControlPanel({ webhook }: { webhook?: string }) {
                                     barGap={0}
                                     barCategoryGap={0}
                                 >
-                                    <Tooltip
-                                        formatter={(value) => [`${value}%`, "Power"]}
-                                        labelFormatter={() => ""}
-                                        cursor={false}
-                                    />
                                     <Bar
                                         dataKey="power"
                                         fill="#F2D478"
@@ -405,6 +404,7 @@ export default function ControlPanel({ webhook }: { webhook?: string }) {
                                             min={0}
                                             max={100}
                                             step={5}
+                                            aria-label="Power Slider"
                                         />
                                     </div>
 
@@ -425,6 +425,7 @@ export default function ControlPanel({ webhook }: { webhook?: string }) {
                                             min={500}
                                             max={5000}
                                             step={500}
+                                            aria-label="Duration Slider"
                                         />
                                     </div>
 
